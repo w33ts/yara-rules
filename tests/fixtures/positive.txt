@@ -1,0 +1,3 @@
+YARA collection regression envelope
+Enclosed note for the collection test.
+Enclosed receipt for the collection test.
