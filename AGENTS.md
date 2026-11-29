@@ -12,8 +12,10 @@ Keep one editable, self-contained standard YARA file per malware family or inves
 
 ## Validation and release
 
-From the repository root, run `uv run scripts/validate.py`. It compiles sources individually and as a single bundle, then checks expected matches and clean files using harmless fixtures. With release sources present, it also scans the clean fixture with the release bundle. Record any additional sample or clean-corpus results separately, including which tests lacked inputs.
+From the repository root, run `uv run --locked scripts/validate.py`. It compiles sources individually and as a single bundle, then checks expected matches and clean files using harmless fixtures. With release sources present, it also scans the clean fixture with the release bundle. Record any additional sample or clean-corpus results separately, including which tests lacked inputs.
 
 Review changed rules with the installed `yara-authoring:yara-rule-authoring` skill. Classic YARA compilation governs engine compatibility.
 
-Once there are real detections and the owner has addressed licensing, push a version tag such as `v1.0.0` to publish the validated `rules.yar`. The repository currently has no license. Ask the owner about licensing before the first release.
+When updating the scanner, verify the upstream binding commit and its libyara submodule, regenerate `scripts/validate.py.lock` with `uv lock --script scripts/validate.py`, and record the engine version printed by validation.
+
+Once there are real detections, a release admin can tag a commit on protected `main` (for example, `v1.0.0`). Version tags are immutable. The release bundle carries the full BSD-2-Clause notice from `LICENSE`.

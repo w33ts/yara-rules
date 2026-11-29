@@ -1,6 +1,11 @@
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["yara-python==4.5.4"]
+# dependencies = [
+#   "yara-python @ git+https://github.com/VirusTotal/yara-python.git@dd347a9c54cd086e3a4d93a5379a2bdb53ef32f6",
+#   "setuptools==84.2.1",
+# ]
+# [tool.uv]
+# no-build-isolation-package = ["yara-python"]
 # ///
 """Build the classic YARA source bundle and run the collection's regression checks."""
 
@@ -30,6 +35,8 @@ def build_bundle(directory, output):
         return None
 
     with output.open("w", encoding="utf-8", newline="\n") as bundle:
+        notice = (ROOT / "LICENSE").read_text(encoding="utf-8").rstrip()
+        bundle.write(f"/*\n{notice}\n*/\n\n")
         for source in sources:
             rules = list(compile_file(source))
             if not any(not rule.is_private for rule in rules):
