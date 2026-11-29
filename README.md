@@ -1,15 +1,17 @@
 # w33t's YARA rules
 
-Standard YARA detections for malware families and investigations. The [Kworkerd rules](rules/kworkerd.yar) cover the downloaded Linux guard, the decoded agent, and the extracted preload library. The build has been tested with classic YARA 4.5.8 via `yara-python`.
+Standard YARA detections for malware families and investigations. The [Kworkerd rules](rules/kworkerd.yar) cover the downloaded Linux guard, the decoded agent, and the extracted preload library. The build and scan checks run with YARA-X 1.25.0 and classic YARA 4.5.8.
 
 **Ingest from Git.** Clone this repository and configure your consumer to load every `.yar` file under `rules/` recursively, once per file. Each source stands alone and can contain related rules and private helpers.
 
-**Scan with a release.** After the first release, download its source bundle and scan a directory with the classic YARA CLI:
+**Scan with a release.** After the first release, download its source bundle and scan a directory with the YARA-X CLI:
 
 ```sh
 gh release download --repo w33ts/yara-rules --pattern rules.yar
-yara -r rules.yar /path/to/scan
+yr scan --recursive rules.yar /path/to/scan
 ```
+
+For classic YARA, use `yara -r rules.yar /path/to/scan`.
 
 **Validate and build.** With Git, `uv`, and a C build toolchain installed, run `uv run --locked scripts/validate.py` from the repository root. The first run builds the pinned scanner from source. Release sources produce `dist/rules.yar`. An empty collection runs the fixture regression only.
 
