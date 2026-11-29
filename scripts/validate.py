@@ -1,19 +1,22 @@
 # /// script
 # requires-python = ">=3.11,<3.14"
 # dependencies = [
+#   "yara-x==1.25.0",
 #   "yara-python @ git+https://github.com/VirusTotal/yara-python.git@dd347a9c54cd086e3a4d93a5379a2bdb53ef32f6",
 #   "setuptools==84.2.1",
 # ]
 # [tool.uv]
 # no-build-isolation-package = ["yara-python"]
 # ///
-"""Build the classic YARA source bundle and run the collection's regression checks."""
+"""Build the source bundle and check it with YARA-X and classic YARA."""
 
 import sys
+from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import yara
+import yara_x
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +27,13 @@ REQUIRED_METADATA = ("description", "author", "reference", "date")
 
 def compile_file(path):
     try:
-        return yara.compile(filepath=str(path), includes=False)
+        classic_rules = yara.compile(filepath=str(path), includes=False)
     except yara.Error as error:
-        raise ValueError(f"Compilation failed for {path}: {error}") from error
+        raise ValueError(f"Classic YARA compilation failed for {path}: {error}") from error
+    compiler = yara_x.Compiler()
+    compiler.enable_includes(False)
+    compiler.add_source(path.read_bytes().decode("utf-8-sig"), origin=str(path))
+    return classic_rules, compiler.build()
 
 
 def build_bundle(directory, output):
@@ -38,7 +45,8 @@ def build_bundle(directory, output):
         notice = (ROOT / "LICENSE").read_text(encoding="utf-8").rstrip()
         bundle.write(f"/*\n{notice}\n*/\n\n")
         for source in sources:
-            rules = list(compile_file(source))
+            classic_rules, _ = compile_file(source)
+            rules = list(classic_rules)
             if not any(not rule.is_private for rule in rules):
                 raise ValueError(f"{source} contains no public detection")
             for rule in rules:
@@ -50,19 +58,26 @@ def build_bundle(directory, output):
             bundle.write("\n")
 
     compiled = compile_file(output)
-    print(f"Compilation ({directory.relative_to(ROOT)}): {len(sources)} standalone file(s) and exact bundle passed")
+    print(f"Compilation ({directory.relative_to(ROOT)}): {len(sources)} standalone file(s) "
+          "and exact bundle passed with YARA-X and classic YARA")
     return compiled
 
 
 def check_matches(compiled, path, expected, label):
-    actual = {match.rule for match in compiled.match(filepath=str(path))}
-    if actual != expected:
-        raise ValueError(f"{label}: {path.name}: expected {sorted(expected)}, got {sorted(actual)}")
-    print(f"{label}: {path.name}: {', '.join(sorted(actual)) or '0 matches'} (passed)")
+    classic_rules, x_rules = compiled
+    x_scan = yara_x.Scanner(x_rules).scan_file(str(path))
+    matches = {
+        "YARA-X": {rule.identifier for rule in x_scan.matching_rules},
+        "classic YARA": {match.rule for match in classic_rules.match(filepath=str(path))},
+    }
+    for engine, actual in matches.items():
+        if actual != expected:
+            raise ValueError(f"{label} ({engine}): {path.name}: expected {sorted(expected)}, got {sorted(actual)}")
+        print(f"{label} ({engine}): {path.name}: {', '.join(sorted(actual)) or '0 matches'} (passed)")
 
 
 def main():
-    print(f"Classic YARA {yara.YARA_VERSION}")
+    print(f"YARA-X {version('yara-x')}, classic YARA {yara.YARA_VERSION}")
     DIST.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=DIST) as temporary:
         staging = Path(temporary)
@@ -93,5 +108,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, yara.Error) as error:
+    except (ValueError, OSError, yara.Error, yara_x.CompileError, yara_x.ScanError) as error:
         sys.exit(str(error))

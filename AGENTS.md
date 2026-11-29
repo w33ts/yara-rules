@@ -1,6 +1,6 @@
 # Maintaining the collection
 
-Keep one editable, self-contained standard YARA file per malware family or investigation under `rules/`. Extend the existing file when adding a related detection. Put private helpers before the rules that use them. Give every rule, including private helpers, an identifier unique across the collection. Each file must compile independently with classic YARA. Keep includes, aggregate copies, generated bundles and test-only rules outside the source tree.
+Keep one editable, self-contained standard YARA file per malware family or investigation under `rules/`. Extend the existing file when adding a related detection. Put private helpers before the rules that use them. Give every rule, including private helpers, an identifier unique across the collection. Each file must compile independently with YARA-X and classic YARA. Keep includes, aggregate copies, generated bundles and test-only rules outside the source tree.
 
 ## Metadata and evidence
 
@@ -14,8 +14,8 @@ Keep one editable, self-contained standard YARA file per malware family or inves
 
 From the repository root, run `uv run --locked scripts/validate.py`. It compiles sources individually and as a single bundle, then checks expected matches and clean files using harmless fixtures. With release sources present, it also scans the clean fixture with the release bundle. Record any additional sample or clean-corpus results separately, including which tests lacked inputs.
 
-Review changed rules with the installed `yara-authoring:yara-rule-authoring` skill. Classic YARA compilation governs engine compatibility.
+Review changed rules with the installed `yara-authoring:yara-rule-authoring` skill. Run compilation and fixture scans with both engines through the validation command.
 
-When updating the scanner, verify the upstream binding commit and its libyara submodule, regenerate `scripts/validate.py.lock` with `uv lock --script scripts/validate.py`, and record the engine version printed by validation.
+When updating YARA-X, verify the official package version. For classic YARA, verify the upstream binding commit and its libyara submodule. Regenerate `scripts/validate.py.lock` with `uv lock --script scripts/validate.py`, and record the engine versions printed by validation.
 
 Once there are real detections, a release admin can tag a commit on protected `main` (for example, `v1.0.0`). Version tags are immutable. The release bundle carries the full BSD-2-Clause notice from `LICENSE`.
