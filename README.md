@@ -1,6 +1,6 @@
 # w33t's YARA rules
 
-Standard YARA detections for malware families and investigations. The collection currently has no published detections. The build has been tested with classic YARA 4.5.8 via `yara-python`.
+Standard YARA detections for malware families and investigations. The [Kworkerd rules](rules/kworkerd.yar) cover the downloaded Linux guard, the decoded agent, and the extracted preload library. The build has been tested with classic YARA 4.5.8 via `yara-python`.
 
 **Ingest from Git.** Clone this repository and configure your consumer to load every `.yar` file under `rules/` recursively, once per file. Each source stands alone and can contain related rules and private helpers.
 
