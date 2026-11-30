@@ -16,7 +16,7 @@ rule MAL_Win_GoXLR_All_In_One {
     reference_3   = "https://github.com/destiny-creates/GOXLR-malware-family"
     reference_4   = "https://www.syscfg.sh/research/goxlr-live-fake-installer-stealer"
     scope         = "Observed campaign packages and extracted components across seven GoXLR-branded sites; a hit does not establish a common malware family or operator."
-
+    category      = "malware"
   strings:
     // Deflated ZIP central-directory record. The last such record describes the launcher.
     $zip_central          = { 50 4B 01 02 [4] 00 00 08 00 }
