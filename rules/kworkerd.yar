@@ -3,6 +3,7 @@ rule MAL_Lnx_Kworkerd_Guard_Nov26 {
     description = "Detects the downloaded Kworkerd Linux ELF guard executable via its ARMADA control marker and guard state, diagnostic, or event strings"
     author      = "w33t"
     reference   = "kworkerd Linux botnet analysis, YARA section"
+    category    = "malware"
     date        = "2026-11-27"
 
   strings:
@@ -23,6 +24,7 @@ rule MAL_Lnx_Kworkerd_Agent_Nov26 {
     description = "Detects the decoded Kworkerd Linux ELF agent executable via the Hydra Tor bundle marker, an ARMADA miner configuration marker, and a bot protocol string"
     author      = "w33t"
     reference   = "kworkerd Linux botnet analysis, YARA section"
+    category    = "malware"
     date        = "2026-11-27"
 
   strings:
