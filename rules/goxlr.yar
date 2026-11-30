@@ -9,6 +9,7 @@ rule MAL_Win_GoXLR_All_In_One {
   meta:
     author        = "w33t"
     description   = "Detects known malicious GoXLR download archives, Windows launchers and installer stages, Java payloads, and credential-stealing Discord and Electron scripts."
+    category      = "malware"
     date          = "2026-11-29"
     modified      = "2026-11-29"
     reference     = "https://w33t.io/blog/goxlr-twitch-and-a-very-bad-audio-recommendation"
